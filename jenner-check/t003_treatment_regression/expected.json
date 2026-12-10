@@ -1,0 +1,18 @@
+{
+  "_captured_at": "2026-12-10T05:51:52.082153Z",
+  "_captured_run_id": "r_4d7ee08997a04c589f7fa15c1b6fd342",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: Table WORK.TREATMENT created, with 12 rows and 3 columns.",
+    "NOTE: Table WORK.COUNTY created, with 12 rows and 6 columns."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

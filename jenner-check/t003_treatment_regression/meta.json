@@ -1,0 +1,7 @@
+{
+  "bundle": "t003_treatment_regression",
+  "source_file": "Project_hantongh.sas",
+  "source_blob_sha": "349e1c3f726514dbf6f3dfe6c04db490f76c66a8",
+  "source_commit": "87dc507fe18dec8a2cb27da7e91b10b5524e4c78",
+  "notes": "Treatment-admission totals per county-year, join to crime/income, PROC STANDARD, SURVEYSELECT split, PROC GLM fit; mock rows replace the csv imports. Test-set MSE step omitted because it uses coefficients fitted on the original data."
+}
