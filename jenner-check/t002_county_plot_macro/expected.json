@@ -1,0 +1,17 @@
+{
+  "_captured_at": "2026-12-10T05:51:52.081509Z",
+  "_captured_run_id": "r_6fc07decbb9f4b34a24df5e43180b77c",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set WORK.COUNTY_CRIME_INCOME has 9 observations and 5 variables."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

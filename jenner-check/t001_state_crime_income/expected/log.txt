@@ -1,0 +1,120 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2
+3          /* mock stand-in for the imported county_crime csv (kept columns only) */
+4          data county_crime;
+5          	input county :$12. year population index_count index_rate;
+6          	datalines;
+19         ;
+20         run;
+
+NOTE: The data set WORK.COUNTY_CRIME has 12 observations and 5 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+21
+22         /* mock stand-in for the imported ny_income xlsx (after rename/keep) */
+23         data ny_income;
+24         	input yearchar :$4. income;
+25         	datalines;
+30         ;
+31         run;
+
+NOTE: The data set WORK.NY_INCOME has 4 observations and 2 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+32
+33         * Calculate overall New York State crime rate for each year;
+34         proc sql;
+35         	create table ny_crime as
+36         		select year,100000*sum(index_count)/sum(population) as overall_rate label='NYS crime rate (*10,000)'
+37         		/* Rate is inflated	by 100,000 to be consistent with original data set */
+38         			from county_crime
+39         			group by year
+40         			order by year;
+41         quit;
+NOTE: Table WORK.NY_CRIME created, with 4 rows and 2 columns.
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+42
+43         data ny_income;
+44         	set ny_income;
+45         	year=input(yearchar,best12.);
+46
+47         	label year='Year' income='Household Income (N.Y. State)';
+48         	drop yearchar;
+49         run;
+
+NOTE: There were 4 observations read from the data set WORK.NY_INCOME.
+NOTE: The data set WORK.NY_INCOME has 4 observations and 2 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+50
+51         * Merge income and crime rate;
+52         proc sql;
+53         	create table ny_crime_income as
+54         		select c.year, i.income, c.overall_rate
+55         			from ny_crime as c, ny_income as i
+56         			where c.year=i.year;
+57         quit;
+NOTE: Table WORK.NY_CRIME_INCOME created, with 4 rows and 3 columns.
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+58
+59         title 'Data Checking for ny_crime_income';
+60         proc contents data=ny_crime_income; run;
+NOTE: PROCEDURE CONTENTS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+61         proc means data=ny_crime_income missing;
+62         	var income overall_rate;
+63         run;
+NOTE: PROCEDURE MEANS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+64
+65         data ny_incomeinv;
+66         	set ny_crime_income;
+67         	incomeinv=1/income;
+68         	label income='Inverse Income';
+69         run;
+
+NOTE: There were 4 observations read from the data set WORK.NY_CRIME_INCOME.
+NOTE: The data set WORK.NY_INCOMEINV has 4 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+70
+71         title 'Linear relation between income and 1/crime rate';
+72         proc sgplot data=ny_incomeinv;
+73         	scatter x=incomeinv y=overall_rate/
+74         			datalabel=year markerattrs=(symbol=plus) legendlabel='Year';
+75         	reg x=incomeinv y=overall_rate/ markerattrs=(symbol=plus);
+76         	xaxis label='Inverse Income';
+77         run;
+NOTE: Listing image output written to ./ods_output/sgplot.svg.
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.16 seconds
+      cpu time            0.14 seconds
+      
+

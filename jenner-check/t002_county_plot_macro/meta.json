@@ -1,0 +1,7 @@
+{
+  "bundle": "t002_county_plot_macro",
+  "source_file": "Project_hantongh.sas",
+  "source_blob_sha": "349e1c3f726514dbf6f3dfe6c04db490f76c66a8",
+  "source_commit": "87dc507fe18dec8a2cb27da7e91b10b5524e4c78",
+  "notes": "%plotcounty macro unchanged: selects counties with at least one non-missing income and draws one SGPLOT per county. Input is a 9-row mock of county_crime_income."
+}

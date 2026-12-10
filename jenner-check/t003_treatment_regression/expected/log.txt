@@ -1,0 +1,103 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2
+3          /* mock stand-ins for county_treatment (imported csv) and county_crime_income */
+4          data county_treatment;
+5          	input year county_of_program_location :$12. admissions;
+6          	datalines;
+22         ;
+23         run;
+
+NOTE: The data set WORK.COUNTY_TREATMENT has 15 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+24
+25         data county_crime_income;
+26         	input county :$12. year index_rate median_income;
+27         	incomeinv=1/median_income;
+28         	datalines;
+41         ;
+42         run;
+
+NOTE: The data set WORK.COUNTY_CRIME_INCOME has 12 observations and 5 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+43
+44         proc sql;
+45         	create table treatment as
+46         	select year, county_of_program_location, sum(ct.admissions) as total
+47         		from county_treatment as ct
+48         		group by county_of_program_location,year;
+49         quit;
+NOTE: Table WORK.TREATMENT created, with 12 rows and 3 columns.
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+50
+51         proc sql;
+52         	create table county as
+53         	select cci.*,t.total
+54         		from county_crime_income as cci, treatment as t
+55         		where cci.year=t.year and cci.county=t.county_of_program_location;
+56         quit;
+NOTE: Table WORK.COUNTY created, with 12 rows and 6 columns.
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+57
+58         /* Perform linear regression */
+59         proc standard DATA=county MEAN=0 STD=1 OUT=stan_county;
+60         	var incomeinv total;
+61         run;
+
+NOTE: There were 12 observations read from the data set WORK.COUNTY.
+NOTE: The data set WORK.STAN_COUNTY has 12 observations and 6 variables.
+NOTE: PROCEDURE STANDARD used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+62
+63         proc sql noprint; select int(count(*)/2) into :num from stan_county; quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+64         proc surveyselect data=stan_county n=&num. method=srs out=train seed=669; run;
+NOTE: PROCEDURE SURVEYSELECT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+65         proc sql;
+66         	create table test as
+67         	select * from stan_county except
+68         	select * from train;
+69         quit;
+NOTE: Table WORK.TEST created, with 6 rows and 6 columns.
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+70
+71         title 'Linear regression model';
+72         proc glm data=train;
+73         	model index_rate=incomeinv total;
+74         run;
+NOTE: PROCEDURE GLM used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+

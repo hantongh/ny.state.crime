@@ -1,0 +1,19 @@
+{
+  "_captured_at": "2026-12-10T05:51:52.080644Z",
+  "_captured_run_id": "r_8daad9490b234713a601e14a2501d1fa",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: Table WORK.NY_CRIME created, with 4 rows and 2 columns.",
+    "NOTE: Table WORK.NY_CRIME_INCOME created, with 4 rows and 3 columns.",
+    "NOTE: The data set WORK.COUNTY_CRIME has 12 observations and 5 variables."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}
